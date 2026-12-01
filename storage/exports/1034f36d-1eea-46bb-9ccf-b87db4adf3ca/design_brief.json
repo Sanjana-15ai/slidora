@@ -1,0 +1,21 @@
+{
+  "concept": "Solar Journal",
+  "palette": {
+    "primary": "#161B3E",
+    "accent": "#668B26",
+    "bg": "#F9F9FB",
+    "text": "#2E3040",
+    "surface": "#ECF1E2"
+  },
+  "fonts": {
+    "heading": "Georgia",
+    "body": "Calibri"
+  },
+  "shape_style": "rounded",
+  "cover_style": "title_split_band",
+  "bg_style": "tinted_band",
+  "mirror": false,
+  "source": "procedural",
+  "fingerprint": "32bf8b56ae7f",
+  "template_id": "70161369-3fa8-46b4-bb50-a832a577c9cf"
+}

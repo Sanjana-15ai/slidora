@@ -1,0 +1,21 @@
+{
+  "concept": "Linen Compass",
+  "palette": {
+    "primary": "#27244B",
+    "accent": "#818909",
+    "bg": "#F3F2F8",
+    "text": "#262539",
+    "surface": "#F0F1E1"
+  },
+  "fonts": {
+    "heading": "Georgia",
+    "body": "Calibri"
+  },
+  "shape_style": "rounded",
+  "cover_style": "title_centered",
+  "bg_style": "top_rule",
+  "mirror": true,
+  "source": "procedural",
+  "fingerprint": "a6497a6d60dc",
+  "template_id": "42cc204b-1b20-4cac-82d3-aec45fb5ff99"
+}

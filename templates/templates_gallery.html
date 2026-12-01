@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Template Gallery — Slidora{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Template Gallery</h1>
+    <p class="muted">Choose from 10+ built-in PPTX templates or upload your own institutional/corporate .pptx/.potx file.</p>
+  </div>
+  <label class="btn btn-primary">
+    + Upload .pptx / .potx Template
+    <input type="file" id="galleryTemplateUpload" accept=".pptx,.potx" hidden />
+  </label>
+</div>
+
+<div class="row gap-sm wrap" style="margin-bottom:1.25rem;">
+  <a href="/templates" class="btn btn-sm {% if not selected_category %}btn-primary{% else %}btn-outline{% endif %}">All</a>
+  {% for cat in categories %}
+  <a href="/templates?category={{ cat | urlencode }}" class="btn btn-sm {% if selected_category == cat %}btn-primary{% else %}btn-outline{% endif %}">{{ cat }}</a>
+  {% endfor %}
+</div>
+
+<div class="grid-3">
+  {% for tpl in templates %}
+  <div class="card template-card">
+    {% if tpl.thumbnail_path %}
+    <img src="{{ storage_url(tpl.thumbnail_path) }}" alt="{{ tpl.name }}" class="thumb-img" />
+    {% else %}
+    <div class="thumb-placeholder">PPTX</div>
+    {% endif %}
+    <div class="card-body">
+      <div class="row between">
+        <span class="badge">{{ tpl.category }}</span>
+        <span class="muted small">{{ 'Built-in' if tpl.is_builtin else 'Custom Uploaded' }}</span>
+      </div>
+      <h3>{{ tpl.name }}</h3>
+      <p class="muted small">{{ tpl.description }}</p>
+      <a href="/create?template_id={{ tpl.id }}" class="btn btn-primary btn-sm" style="margin-top:0.5rem;">Use Template</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+

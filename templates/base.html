@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Slidora — AI Presentation Studio{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/slidora.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a href="/dashboard" class="brand">
+        <span class="brand-logo">S</span>
+        <span class="brand-name">Slidora</span>
+      </a>
+      <a href="/create" class="btn btn-primary btn-block">+ Create New Deck</a>
+      <nav class="nav-list">
+        <a href="/dashboard" class="nav-item {% if active_nav == 'dashboard' %}active{% endif %}">Recent Projects</a>
+        <a href="/templates" class="nav-item {% if active_nav == 'templates' %}active{% endif %}">Template Gallery</a>
+        <a href="/assets" class="nav-item {% if active_nav == 'assets' %}active{% endif %}">Asset Library</a>
+        <a href="/trash" class="nav-item {% if active_nav == 'trash' %}active{% endif %}">Trash Bin</a>
+        <a href="/settings" class="nav-item {% if active_nav == 'settings' %}active{% endif %}">Settings</a>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="themeToggle" class="btn btn-ghost btn-sm" type="button">Toggle Dark / Light</button>
+        {% if user %}
+        <div class="user-pill">
+          <div class="avatar">{{ user.name[0] | upper }}</div>
+          <div class="user-meta">
+            <div class="user-name">{{ user.name }}</div>
+            <a href="/logout" class="muted-link">Sign out</a>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </aside>
+    <main class="main-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <script src="/static/js/slidora.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,473 @@
+{% extends "base.html" %}
+{% block title %}Editor: {{ project.title }} — Slidora{% endblock %}
+{% block content %}
+<style>
+  .preview-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.92);
+    z-index: 9999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .preview-modal-backdrop.is-open {
+    display: flex;
+  }
+  .preview-modal-header {
+    width: 100%;
+    max-width: 1120px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #ffffff;
+    margin-bottom: 14px;
+  }
+  .preview-modal-stage {
+    width: 100%;
+    max-width: 1120px;
+    aspect-ratio: 16 / 9;
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+  }
+  .preview-modal-footer {
+    margin-top: 16px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+  .preview-modal-btn {
+    color: #ffffff;
+    border-color: #475569;
+  }
+  .rich-slide-preview {
+    width: 100%;
+    height: 100%;
+    padding: 36px 44px;
+    box-sizing: border-box;
+    background: #ffffff;
+    color: #0f172a;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .rich-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #2563eb;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .rich-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 8px 0;
+    line-height: 1.2;
+  }
+  .rich-sub {
+    font-size: 14px;
+    color: #475569;
+    margin: 0 0 16px 0;
+  }
+  .rich-split {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    flex: 1;
+    min-height: 0;
+  }
+  .rich-split-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .rich-split-img {
+    flex: 0 0 38%;
+    height: 100%;
+    max-height: 360px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+  }
+  .rich-split-img img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 6px;
+  }
+  .rich-cards-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    flex: 1;
+    align-items: stretch;
+  }
+  .rich-cards-2x2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    flex: 1;
+  }
+  .rich-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .rich-card-head {
+    font-weight: 700;
+    font-size: 15px;
+    color: #1e293b;
+    margin-bottom: 6px;
+  }
+  .rich-card-body {
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.4;
+  }
+  .rich-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+  .rich-bar-label {
+    width: 34%;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+  }
+  .rich-bar-track {
+    flex: 1;
+    height: 18px;
+    background: #e2e8f0;
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  .rich-bar-fill {
+    height: 100%;
+    background: #2563eb;
+    border-radius: 9px;
+  }
+</style>
+
+<div class="editor-topbar">
+  <div class="row gap-sm">
+    <a href="/dashboard" class="btn btn-ghost btn-sm">← Dashboard</a>
+    <input type="text" id="deckTitleInput" value="{{ project.title }}" class="title-inline-input" />
+    <span id="autosaveStatus" class="badge">Saved</span>
+  </div>
+
+  <div class="row gap-sm wrap">
+    <select id="switchTemplateSelect" class="input input-sm" onchange="changeDeckTemplate('{{ project.id }}', this.value)">
+      {% for tpl in templates %}
+      <option value="{{ tpl.id }}" {% if tpl.id == project.template_id %}selected{% endif %}>Template: {{ tpl.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="button" class="btn btn-outline btn-sm" onclick="addNewSlide('{{ project.id }}')">+ Add Slide</button>
+    <button type="button" class="btn btn-outline btn-sm" onclick="openDeckPreviewModal(0)">👁 Preview Deck</button>
+    <a href="/api/projects/{{ project.id }}/export/pptx" class="btn btn-primary btn-sm">Download .PPTX</a>
+    <a href="/api/projects/{{ project.id }}/export/pdf" class="btn btn-outline btn-sm">Download .PDF</a>
+  </div>
+</div>
+
+<div class="editor-workspace" data-project-id="{{ project.id }}">
+  <aside class="slide-rail" id="slideRail">
+    {% for s in project.slides %}
+    <div class="rail-item {% if loop.first %}active{% endif %}"
+         draggable="true"
+         data-slide-id="{{ s.id }}"
+         data-index="{{ loop.index0 }}"
+         onclick="selectEditorSlide('{{ s.id }}')">
+      <div class="rail-num">{{ loop.index }}</div>
+      <div class="rail-info">
+        <div class="rail-title">{{ s.title }}</div>
+        <div class="muted small">{{ s.layout_type }}</div>
+      </div>
+      <button type="button" class="rail-del" title="Delete slide" onclick="event.stopPropagation(); deleteEditorSlide('{{ s.id }}')">×</button>
+    </div>
+    {% endfor %}
+  </aside>
+
+  <section class="slide-stage">
+    {% for s in project.slides %}
+    <div class="stage-pane" id="pane-{{ s.id }}" {% if not loop.first %}hidden{% endif %}>
+      <div class="preview-frame" id="stage-frame-{{ loop.index0 }}">
+        {% if s.preview_image_path %}
+        <img src="{{ storage_url(s.preview_image_path) }}?v={{ s.updated_at.timestamp() | int }}" alt="{{ s.title }}" class="live-slide-img" />
+        {% else %}
+        <div class="rich-slide-preview" data-render-idx="{{ loop.index0 }}"></div>
+        {% endif %}
+      </div>
+
+      <div class="ai-bar">
+        <span class="small muted">AI Rewrite:</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="aiSlideAction('{{ s.id }}', 'shorten')">Shorten</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="aiSlideAction('{{ s.id }}', 'expand')">Expand</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="aiSlideAction('{{ s.id }}', 'simplify')">Simplify</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="aiSlideAction('{{ s.id }}', 'add_example')">Add Example</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="aiSlideAction('{{ s.id }}', 'regenerate_slide')">Regenerate Slide</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="aiSlideAction('{{ s.id }}', 'regenerate_image')">Regenerate Image</button>
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+
+  <aside class="slide-inspector">
+    {% for s in project.slides %}
+    <div class="inspector-pane stack gap-sm" id="insp-{{ s.id }}" {% if not loop.first %}hidden{% endif %}>
+      <h3>Slide Properties</h3>
+      <div>
+        <label>Layout Type</label>
+        <select class="input" onchange="patchSlide('{{ s.id }}', {layout_type: this.value})">
+          {% for lt in ['title', 'editorial_split', 'feature_list', 'two_column', 'kpi_hero', 'timeline_steps', 'three_cards', 'grid_2x2', 'architecture_diagram', 'benchmark_chart', 'fusion_diagram', 'table'] %}
+          <option value="{{ lt }}" {% if s.layout_type == lt %}selected{% endif %}>{{ lt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Slide Title</label>
+        <input type="text" class="input" value="{{ s.title }}" onchange="patchSlide('{{ s.id }}', {title: this.value})" />
+      </div>
+      <div>
+        <label>Subtitle</label>
+        <input type="text" class="input" value="{{ s.subtitle }}" onchange="patchSlide('{{ s.id }}', {subtitle: this.value})" />
+      </div>
+      <div>
+        <label>Bullets (one per line)</label>
+        <textarea rows="6" class="input" onchange="patchSlide('{{ s.id }}', {bullets: this.value.split('\n').map(x => x.trim()).filter(Boolean)})">{{ (s.bullets or []) | join('\n') }}</textarea>
+      </div>
+      <div>
+        <label>Slide Image (Pick from Asset Library or Clear)</label>
+        <select class="input" onchange="patchSlide('{{ s.id }}', {asset_id: this.value || null})">
+          <option value="">-- No Image --</option>
+          {% for a in assets %}
+          <option value="{{ a.id }}" {% if s.asset_id == a.id %}selected{% endif %}>[{{ a.source_type }}] {{ a.filename }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Speaker Notes</label>
+        <textarea rows="4" class="input" onchange="patchSlide('{{ s.id }}', {speaker_notes: this.value})">{{ s.speaker_notes }}</textarea>
+      </div>
+      {% if s.source_attribution %}
+      <div class="muted small">Attribution: {{ s.source_attribution }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    {% if exports %}
+    <div class="export-log">
+      <h4>Download History</h4>
+      {% for ex in exports %}
+      <div class="muted small">{{ ex.format | upper }} • {{ ex.created_at.strftime('%b %d %H:%M') }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </aside>
+</div>
+
+<div id="deckPreviewModal" class="preview-modal-backdrop" role="dialog" aria-modal="true">
+  <div class="preview-modal-header">
+    <div>
+      <strong>{{ project.title }}</strong>
+      <span id="previewCounterText">Slide 1 / {{ project.slides | length }}</span>
+    </div>
+    <div>
+      <a href="/api/projects/{{ project.id }}/export/pptx" class="btn btn-primary btn-sm">Download .PPTX</a>
+      <button type="button" class="btn btn-outline btn-sm preview-modal-btn" onclick="closeDeckPreviewModal()">Close (Esc)</button>
+    </div>
+  </div>
+
+  <div id="previewModalStage" class="preview-modal-stage"></div>
+
+  <div class="preview-modal-footer">
+    <button type="button" class="btn btn-outline btn-sm preview-modal-btn" onclick="stepDeckPreview(-1)">← Previous</button>
+    <button type="button" class="btn btn-outline btn-sm preview-modal-btn" onclick="stepDeckPreview(1)">Next →</button>
+  </div>
+</div>
+
+<script id="previewSlidesJson" type="application/json">[
+  {% for s in project.slides %}{
+    "title": {{ s.title | tojson }},
+    "eyebrow": {{ (s.eyebrow or '') | tojson }},
+    "subtitle": {{ (s.subtitle or '') | tojson }},
+    "bullets": {{ (s.bullets or []) | tojson }},
+    "right_bullets": {{ (s.right_bullets or []) | tojson }},
+    "layout_type": {{ s.layout_type | tojson }},
+    "chart_data": {{ (s.chart_data or {}) | tojson }},
+    "diagram_data": {{ (s.diagram_data or {}) | tojson }},
+    "table_data": {{ (s.table_data or {}) | tojson }},
+    "preview_img": {{ (storage_url(s.preview_image_path) ~ '?v=' ~ (s.updated_at.timestamp() | int)) | tojson if s.preview_image_path else 'null' }},
+    "asset_img": {{ (storage_url(s.asset.file_path)) | tojson if s.asset else 'null' }}
+  }{% if not loop.last %},{% endif %}{% endfor %}
+]</script>
+
+<script>
+let PREVIEW_SLIDES = [];
+try {
+  PREVIEW_SLIDES = JSON.parse(document.getElementById("previewSlidesJson").textContent || "[]");
+} catch (err) {
+  console.error("Failed to parse slide preview JSON:", err);
+}
+let currentPreviewIdx = 0;
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function buildSlideVisualHtml(s) {
+  if (s.preview_img) {
+    return '<img src="' + s.preview_img + '" class="live-slide-img" alt="' + escapeHtml(s.title) + '" />';
+  }
+
+  const headerHtml =
+    '<div>' +
+      '<div class="rich-eyebrow">' + escapeHtml(s.eyebrow || s.layout_type) + '</div>' +
+      '<h2 class="rich-title">' + escapeHtml(s.title) + '</h2>' +
+      (s.subtitle ? '<p class="rich-sub">' + escapeHtml(s.subtitle) + '</p>' : '') +
+    '</div>';
+
+  // Benchmark bar chart view
+  if (s.layout_type === "benchmark_chart" && s.chart_data && Array.isArray(s.chart_data.items)) {
+    const bars = s.chart_data.items.map(function (it) {
+      const val = Number(it.value || 80);
+      return (
+        '<div class="rich-bar-row">' +
+          '<div class="rich-bar-label">' + escapeHtml(it.label) + '</div>' +
+          '<div class="rich-bar-track"><div class="rich-bar-fill" style="width:' + Math.min(100, Math.max(5, val)) + '%"></div></div>' +
+          '<div style="width:60px;font-weight:700;font-size:14px;">' + val + '%</div>' +
+        '</div>'
+      );
+    }).join("");
+    return '<div class="rich-slide-preview">' + headerHtml + '<div style="flex:1;display:flex;flex-direction:column;justify-content:center;">' + bars + '</div></div>';
+  }
+
+  // Architecture / pipeline diagram view
+  if (s.layout_type === "architecture_diagram" && s.diagram_data && Array.isArray(s.diagram_data.inputs)) {
+    const nodes = s.diagram_data.inputs.map(function (inp, i) {
+      const proc = (s.diagram_data.processors || [])[i] || "Process";
+      return (
+        '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">' +
+          '<div style="background:#171e4a;color:#fff;padding:8px 12px;border-radius:6px;font-size:12px;font-weight:700;width:140px;text-align:center;">' + escapeHtml(inp) + '</div>' +
+          '<span style="color:#2563eb;font-weight:700;">→</span>' +
+          '<div style="background:#171e4a;color:#fff;padding:8px 12px;border-radius:6px;font-size:12px;font-weight:700;width:180px;text-align:center;">' + escapeHtml(proc) + '</div>' +
+        '</div>'
+      );
+    }).join("");
+    return (
+      '<div class="rich-slide-preview">' + headerHtml +
+        '<div style="display:flex;align-items:center;justify-content:space-between;flex:1;gap:16px;">' +
+          '<div>' + nodes + '</div>' +
+          '<div style="background:#2563eb;color:#fff;padding:24px 20px;border-radius:10px;font-weight:800;font-size:16px;text-align:center;">' +
+            escapeHtml(s.diagram_data.core_node || "Unified Output") +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  // 3-card / KPI / Timeline / 2x2 Grid views
+  if (["three_cards", "kpi_hero", "timeline_steps", "grid_2x2"].includes(s.layout_type)) {
+    const gridCls = s.layout_type === "grid_2x2" ? "rich-cards-2x2" : "rich-cards-3";
+    const cards = (s.bullets || []).slice(0, 4).map(function (b) {
+      const parts = String(b).split(".");
+      const head = parts[0] || "Point";
+      const body = parts.slice(1).join(".").trim() || b;
+      return (
+        '<div class="rich-card">' +
+          '<div class="rich-card-head">' + escapeHtml(head) + '</div>' +
+          '<div class="rich-card-body">' + escapeHtml(body) + '</div>' +
+        '</div>'
+      );
+    }).join("");
+    return '<div class="rich-slide-preview">' + headerHtml + '<div class="' + gridCls + '">' + cards + '</div></div>';
+  }
+
+  // Default / Cover / Editorial Split with optional side image
+  const allItems = [...(s.bullets || []), ...(s.right_bullets || [])];
+  const bulletsHtml = allItems.map(function (b) {
+    return '<div style="border-left:3px solid #2563eb;padding-left:10px;font-size:14px;color:#334155;">' + escapeHtml(b) + '</div>';
+  }).join("");
+
+  const imgHtml = s.asset_img
+    ? '<div class="rich-split-img"><img src="' + s.asset_img + '" alt="' + escapeHtml(s.title) + '" /></div>'
+    : "";
+
+  return (
+    '<div class="rich-slide-preview">' +
+      '<div class="rich-split">' +
+        '<div class="rich-split-col">' + headerHtml + bulletsHtml + '</div>' +
+        imgHtml +
+      '</div>' +
+    '</div>'
+  );
+}
+
+// Render fallback visual slides inside the main editor stage
+document.querySelectorAll(".rich-slide-preview[data-render-idx]").forEach(function (el) {
+  const idx = Number(el.dataset.renderIdx || 0);
+  if (PREVIEW_SLIDES[idx]) {
+    el.outerHTML = buildSlideVisualHtml(PREVIEW_SLIDES[idx]);
+  }
+});
+
+function renderPreviewModalSlide() {
+  const stage = document.getElementById("previewModalStage");
+  const counter = document.getElementById("previewCounterText");
+  if (!stage || !PREVIEW_SLIDES.length) return;
+  const s = PREVIEW_SLIDES[currentPreviewIdx];
+  counter.textContent = "Slide " + (currentPreviewIdx + 1) + " / " + PREVIEW_SLIDES.length;
+  stage.innerHTML = buildSlideVisualHtml(s);
+}
+
+function openDeckPreviewModal(idx) {
+  currentPreviewIdx = Math.max(0, Math.min(PREVIEW_SLIDES.length - 1, idx || 0));
+  const modal = document.getElementById("deckPreviewModal");
+  if (!modal) return;
+  modal.classList.add("is-open");
+  renderPreviewModalSlide();
+}
+
+function closeDeckPreviewModal() {
+  const modal = document.getElementById("deckPreviewModal");
+  if (modal) modal.classList.remove("is-open");
+}
+
+function stepDeckPreview(delta) {
+  if (!PREVIEW_SLIDES.length) return;
+  currentPreviewIdx = (currentPreviewIdx + delta + PREVIEW_SLIDES.length) % PREVIEW_SLIDES.length;
+  renderPreviewModalSlide();
+}
+
+document.addEventListener("keydown", function (e) {
+  const modal = document.getElementById("deckPreviewModal");
+  if (!modal || !modal.classList.contains("is-open")) return;
+  if (e.key === "Escape") closeDeckPreviewModal();
+  if (e.key === "ArrowRight") stepDeckPreview(1);
+  if (e.key === "ArrowLeft") stepDeckPreview(-1);
+});
+</script>
+{% endblock %}

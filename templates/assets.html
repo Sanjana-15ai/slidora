@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Asset Library — Slidora{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Asset Library</h1>
+    <p class="muted">Every uploaded, extracted, and web-sourced image across your presentations is stored here for reuse.</p>
+  </div>
+  <label class="btn btn-primary">
+    + Upload Images
+    <input type="file" id="libraryImageUpload" multiple accept=".png,.jpg,.jpeg,.webp,.gif" hidden />
+  </label>
+</div>
+
+<form method="get" action="/assets" class="filter-bar">
+  <input type="text" name="q" value="{{ q }}" class="input" placeholder="Search by filename or attribution..." />
+  <select name="source_type" class="input" onchange="this.form.submit()">
+    <option value="">All Sources</option>
+    <option value="uploaded" {% if source_type == 'uploaded' %}selected{% endif %}>Uploaded</option>
+    <option value="extracted" {% if source_type == 'extracted' %}selected{% endif %}>Extracted from Docs</option>
+    <option value="web" {% if source_type == 'web' %}selected{% endif %}>Web Sourced</option>
+  </select>
+  <button type="submit" class="btn btn-outline">Search</button>
+</form>
+
+{% if assets %}
+<div class="grid-4">
+  {% for a in assets %}
+  <div class="card asset-card">
+    <img src="{{ storage_url(a.file_path) }}" alt="{{ a.filename }}" class="thumb-img" />
+    <div class="card-body">
+      <div class="row between">
+        <span class="badge">{{ a.source_type }}</span>
+        <span class="muted small">{{ a.width }}×{{ a.height }}</span>
+      </div>
+      <div class="asset-name" title="{{ a.filename }}">{{ a.filename }}</div>
+      <p class="muted small">{{ a.attribution[:80] }}</p>
+      <button type="button" class="btn btn-danger btn-sm" onclick="trashAsset('{{ a.id }}')">Move to Trash</button>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state card">
+  <h3>No assets found</h3>
+  <p class="muted">Upload custom images or generate a deck from PDFs/PPTs to populate your Asset Library.</p>
+</div>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,21 @@
+{
+  "concept": "Quiet Lantern",
+  "palette": {
+    "primary": "#1A5521",
+    "accent": "#3527A1",
+    "bg": "#FAFBFA",
+    "text": "#2B382D",
+    "surface": "#DDDAEE"
+  },
+  "fonts": {
+    "heading": "Palatino Linotype",
+    "body": "Segoe UI"
+  },
+  "shape_style": "pill_accent",
+  "cover_style": "title_dark_hero",
+  "bg_style": "corner_block",
+  "mirror": false,
+  "source": "procedural",
+  "fingerprint": "e75d996a9e8c",
+  "template_id": "0d05b4f9-42f4-4db0-bb5e-332a9d980ed4"
+}

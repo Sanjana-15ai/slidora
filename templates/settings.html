@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Settings — Slidora{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Workspace &amp; Integration Settings</h1>
+    <p class="muted">Manage your Slidora account and check configured AI / image provider keys.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Account Profile</h3>
+    <p><strong>Name:</strong> {{ user.name }}</p>
+    <p><strong>Email:</strong> {{ user.email }}</p>
+    <p class="muted small">Member since {{ user.created_at.strftime('%B %d, %Y') }}</p>
+  </div>
+
+  <div class="card">
+    <h3>Connected Services (.env Status)</h3>
+    <ul class="status-list">
+      <li>Claude API (Outline &amp; Rewrite): <strong>{{ 'Configured' if has_claude else 'Using Offline Grounded Synthesizer' }}</strong></li>
+      <li>Google Custom Search Images: <strong>{{ 'Configured' if has_google_cse else 'Not set (Fallback active)' }}</strong></li>
+      <li>Unsplash Image API: <strong>{{ 'Configured' if has_unsplash else 'Not set' }}</strong></li>
+      <li>Pexels Image API: <strong>{{ 'Configured' if has_pexels else 'Not set' }}</strong></li>
+    </ul>
+  </div>
+</div>
+{% endblock %}
+

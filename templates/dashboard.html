@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Recent Projects — Slidora{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Recent Projects</h1>
+    <p class="muted">Open, duplicate, rename, export, or manage your generated slide decks.</p>
+  </div>
+  <div class="row gap-sm">
+    <a href="/trash" class="btn btn-outline">Trash Bin ({{ trash_count }})</a>
+    <a href="/create" class="btn btn-primary">+ New Presentation</a>
+  </div>
+</div>
+
+<form method="get" action="/dashboard" class="filter-bar">
+  <input type="text" name="q" value="{{ q }}" class="input" placeholder="Search projects by title..." />
+  <select name="sort" class="input" onchange="this.form.submit()">
+    <option value="updated" {% if sort == 'updated' %}selected{% endif %}>Sort: Last Edited</option>
+    <option value="title" {% if sort == 'title' %}selected{% endif %}>Sort: Title (A–Z)</option>
+  </select>
+  <button type="submit" class="btn btn-outline">Filter</button>
+</form>
+
+{% if projects %}
+<div class="grid-3">
+  {% for p in projects %}
+  <div class="card project-card" data-project-id="{{ p.id }}">
+    <a href="/projects/{{ p.id }}/editor" class="thumb-link">
+      {% if p.thumbnail_path %}
+      <img src="{{ storage_url(p.thumbnail_path) }}" alt="{{ p.title }}" class="thumb-img" />
+      {% else %}
+      <div class="thumb-placeholder">{{ p.title[:2] | upper }}</div>
+      {% endif %}
+    </a>
+    <div class="card-body">
+      <div class="row between">
+        <span class="badge">{{ p.template.name if p.template else 'Default' }}</span>
+        <span class="muted small">{{ p.slides | length }} slides</span>
+      </div>
+      <h3 class="project-title"><a href="/projects/{{ p.id }}/editor">{{ p.title }}</a></h3>
+      <p class="muted small">Updated {{ p.updated_at.strftime('%b %d, %Y %H:%M') }}</p>
+      <div class="card-actions">
+        <a href="/projects/{{ p.id }}/editor" class="btn btn-primary btn-sm">Open</a>
+        <a href="/api/projects/{{ p.id }}/export/pptx" class="btn btn-outline btn-sm">PPTX</a>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="renameProject('{{ p.id }}', '{{ p.title | e }}')">Rename</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="duplicateProject('{{ p.id }}')">Duplicate</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="trashProject('{{ p.id }}')">Trash</button>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state card">
+  <h3>No presentations yet</h3>
+  <p class="muted">Upload research papers, existing decks, or enter a topic to generate your first presentation.</p>
+  <a href="/create" class="btn btn-primary">Create Your First Deck</a>
+</div>
+{% endif %}
+{% endblock %}
+

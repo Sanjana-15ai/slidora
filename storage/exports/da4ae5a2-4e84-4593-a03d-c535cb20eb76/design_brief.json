@@ -1,0 +1,21 @@
+{
+  "concept": "Solar Lantern",
+  "palette": {
+    "primary": "#1D4D4E",
+    "accent": "#B96913",
+    "bg": "#FAFCFC",
+    "text": "#293333",
+    "surface": "#EDE8E3"
+  },
+  "fonts": {
+    "heading": "Tahoma",
+    "body": "Georgia"
+  },
+  "shape_style": "pill_accent",
+  "cover_style": "title",
+  "bg_style": "top_rule",
+  "mirror": true,
+  "source": "procedural",
+  "fingerprint": "03125993ef0a",
+  "template_id": "3ac2e0b2-d63a-4f9b-9dd3-f5ed4d5289a2"
+}

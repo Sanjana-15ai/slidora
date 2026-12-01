@@ -1,0 +1,21 @@
+{
+  "concept": "Coastal Workshop",
+  "palette": {
+    "primary": "#34162A",
+    "accent": "#67900D",
+    "bg": "#FCFAFB",
+    "text": "#3E313A",
+    "surface": "#E5E9DE"
+  },
+  "fonts": {
+    "heading": "Century Gothic",
+    "body": "Calibri"
+  },
+  "shape_style": "editorial_flat",
+  "cover_style": "title_split_band",
+  "bg_style": "tinted_band",
+  "mirror": true,
+  "source": "procedural",
+  "fingerprint": "01296be626ac",
+  "template_id": "146da690-67c2-4ddf-8253-d80d3e4fb616"
+}

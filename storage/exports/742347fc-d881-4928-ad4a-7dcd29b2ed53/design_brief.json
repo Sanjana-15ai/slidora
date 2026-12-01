@@ -1,0 +1,21 @@
+{
+  "concept": "Velvet Journal",
+  "palette": {
+    "primary": "#3D1451",
+    "accent": "#7A8F1B",
+    "bg": "#F5F3F5",
+    "text": "#43314B",
+    "surface": "#F0F1EA"
+  },
+  "fonts": {
+    "heading": "Segoe UI Semibold",
+    "body": "Segoe UI"
+  },
+  "shape_style": "sharp",
+  "cover_style": "title_centered",
+  "bg_style": "top_rule",
+  "mirror": false,
+  "source": "procedural",
+  "fingerprint": "0faef49de26f",
+  "template_id": "a8213b0d-11df-45ac-b9a0-d326b8b83745"
+}

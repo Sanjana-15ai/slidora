@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slidora — AI Presentation Studio with True Template Fidelity</title>
+  <link rel="stylesheet" href="/static/css/slidora.css" />
+</head>
+<body class="landing-body">
+  <header class="landing-nav">
+    <a href="/" class="brand"><span class="brand-logo">S</span><span class="brand-name">Slidora</span></a>
+    <div class="row gap-sm">
+      <button id="themeToggle" class="btn btn-ghost btn-sm" type="button">Theme</button>
+      {% if user %}
+        <a href="/dashboard" class="btn btn-primary">Open Dashboard</a>
+      {% else %}
+        <a href="/login" class="btn btn-ghost">Log in</a>
+        <form method="post" action="/auth/demo" style="display:inline;">
+          <button type="submit" class="btn btn-primary">Launch Demo Studio</button>
+        </form>
+      {% endif %}
+    </div>
+  </header>
+
+  <section class="hero">
+    <span class="badge">Multi-Paper Synthesis • Native PPTX Masters • Asset Library</span>
+    <h1>Turn research papers &amp; prompts into editable presentations—in your exact template.</h1>
+    <p class="hero-sub">
+      Upload up to 10 PDFs, PPTXs, or DOCX files, or start from a topic. Slidora synthesizes cross-paper comparisons,
+      preserves your uploaded college or corporate PowerPoint masters without overflow, and manages every figure in your Asset Library.
+    </p>
+    <div class="row gap-md center">
+      <form method="post" action="/auth/demo">
+        <button type="submit" class="btn btn-primary btn-lg">Start Creating Free</button>
+      </form>
+      <a href="/templates" class="btn btn-outline btn-lg">Explore 10+ Templates</a>
+    </div>
+  </section>
+
+  <section class="feature-grid">
+    <div class="card">
+      <h3>True PPTX Master Fidelity</h3>
+      <p>Builds directly on your uploaded .pptx/.potx slide layouts and placeholders—preserving logos, fonts, headers, and footers.</p>
+    </div>
+    <div class="card">
+      <h3>Multi-Document Research Synthesis</h3>
+      <p>Parses text, tables, figures, and references across multiple papers and automatically builds side-by-side comparison tables.</p>
+    </div>
+    <div class="card">
+      <h3>Unified Visual Asset Library</h3>
+      <p>Extracts figures from uploaded papers, prioritizes your custom images, sources web visuals with attribution, and saves everything for reuse.</p>
+    </div>
+  </section>
+
+  <section class="landing-gallery">
+    <h2>Built-In Template Gallery</h2>
+    <div class="grid-3">
+      {% for tpl in templates %}
+      <div class="card template-card">
+        {% if tpl.thumbnail_path %}
+        <img src="{{ storage_url(tpl.thumbnail_path) }}" alt="{{ tpl.name }}" class="thumb-img" />
+        {% endif %}
+        <div class="card-body">
+          <span class="badge">{{ tpl.category }}</span>
+          <h4>{{ tpl.name }}</h4>
+          <p class="muted">{{ tpl.description }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  <script src="/static/js/slidora.js"></script>
+</body>
+</html>
+

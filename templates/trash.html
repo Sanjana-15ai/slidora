@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Trash Bin — Slidora{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Trash Bin</h1>
+    <p class="muted">Deleted projects and assets are retained for {{ retention_days }} days before automatic permanent purge.</p>
+  </div>
+  <button type="button" class="btn btn-danger" onclick="emptyTrash()">Empty Trash Now</button>
+</div>
+
+<h2>Deleted Projects ({{ deleted_projects | length }})</h2>
+{% if deleted_projects %}
+<div class="card" style="margin-bottom:1.5rem;">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Slides</th>
+        <th>Deleted Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in deleted_projects %}
+      <tr>
+        <td>{{ p.title }}</td>
+        <td>{{ p.slides | length }}</td>
+        <td>{{ p.deleted_at.strftime('%b %d, %Y %H:%M') }}</td>
+        <td class="row gap-sm">
+          <button type="button" class="btn btn-primary btn-sm" onclick="restoreProject('{{ p.id }}')">Restore</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="permanentDeleteProject('{{ p.id }}')">Delete Permanently</button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="muted" style="margin-bottom:1.5rem;">No deleted projects in Trash.</p>
+{% endif %}
+
+<h2>Deleted Assets ({{ deleted_assets | length }})</h2>
+{% if deleted_assets %}
+<div class="grid-4">
+  {% for a in deleted_assets %}
+  <div class="card asset-card">
+    <img src="{{ storage_url(a.file_path) }}" alt="{{ a.filename }}" class="thumb-img" />
+    <div class="card-body">
+      <div class="asset-name">{{ a.filename }}</div>
+      <div class="muted small">Deleted {{ a.deleted_at.strftime('%b %d, %Y') }}</div>
+      <div class="row gap-sm" style="margin-top:0.5rem;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="restoreAsset('{{ a.id }}')">Restore</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="permanentDeleteAsset('{{ a.id }}')">Delete</button>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="muted">No deleted images in Trash.</p>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Slidora</title>
+  <link rel="stylesheet" href="/static/css/slidora.css" />
+</head>
+<body class="auth-body">
+  <div class="auth-card card">
+    <a href="/" class="brand"><span class="brand-logo">S</span><span class="brand-name">Slidora</span></a>
+    <h2>Welcome to Slidora</h2>
+    <p class="muted">Sign in to manage your presentations, custom PPTX templates, and Asset Library.</p>
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+    <form method="post" action="/login" class="stack gap-sm">
+      <input type="hidden" name="mode" id="authMode" value="login" />
+      <div id="nameGroup" style="display:none;">
+        <label>Full Name</label>
+        <input type="text" name="name" class="input" placeholder="Dr. Maya Lin" />
+      </div>
+      <div>
+        <label>Email</label>
+        <input type="email" name="email" class="input" required placeholder="you@university.edu" />
+      </div>
+      <div>
+        <label>Password</label>
+        <input type="password" name="password" class="input" required placeholder="••••••••" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="authSubmitBtn">Sign In</button>
+    </form>
+    <div class="divider">or</div>
+    <form method="post" action="/auth/demo">
+      <button type="submit" class="btn btn-outline btn-block">Instant Demo Login (demo@slidora.ai)</button>
+    </form>
+    <p class="muted center" style="margin-top:1rem;">
+      <a href="#" id="toggleAuthMode">Need an account? Create one</a>
+    </p>
+  </div>
+  <script>
+    const toggle = document.getElementById("toggleAuthMode");
+    const modeInput = document.getElementById("authMode");
+    const nameGroup = document.getElementById("nameGroup");
+    const submitBtn = document.getElementById("authSubmitBtn");
+    toggle.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (modeInput.value === "login") {
+        modeInput.value = "register";
+        nameGroup.style.display = "block";
+        submitBtn.textContent = "Create Account";
+        toggle.textContent = "Already have an account? Sign in";
+      } else {
+        modeInput.value = "login";
+        nameGroup.style.display = "none";
+        submitBtn.textContent = "Sign In";
+        toggle.textContent = "Need an account? Create one";
+      }
+    });
+  </script>
+</body>
+</html>
+
